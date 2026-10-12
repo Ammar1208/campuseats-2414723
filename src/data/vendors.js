@@ -16,8 +16,8 @@ available: true },
  },
  {
  id: 'Kafe-Uthman',
- name: 'Kafe Mahallah uthman',
- location: 'Mahallah uthman, Ground Floor',
+ name: 'Kafe Mahallah Uthman',
+ location: 'Mahallah Uthman, Ground Floor',
  openHours: '8:00 am - 10:00 pm',
  isOpen: true,
  menu: [
