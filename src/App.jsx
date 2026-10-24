@@ -18,6 +18,10 @@ function App() {
   const [cart, setCart] = useState([])  // lines of { item, qty }
   const [lastOrder, setLastOrder] = useState(null)
 
+  // Personal feature state: 3 · Favourite items
+  const [favourites, setFavourites] = useState([])
+  const [favoritesOnly, setFavoritesOnly] = useState(false)
+
   // Runs after the first render, and again whenever reloadKey changes.
   useEffect(() => {
     const controller = new AbortController()
@@ -87,10 +91,23 @@ function App() {
     setView('done')
   }
 
+  // Favorite toggle handler
+  function handleToggleFavorite(itemId) {
+    setFavourites((prev) =>
+      prev.includes(itemId) ? prev.filter((id) => id !== itemId) : [...prev, itemId]
+    )
+  }
+
   // Compute total quantity for header badge using reduce
   const cartCount = cart.reduce((sum, line) => sum + line.qty, 0)
 
   const selectedVendor = vendors.find((v) => v.id === selectedVendorId)
+
+  // Filter menu items if "Favourites only" toggle is active
+  const rawMenu = selectedVendor ? selectedVendor.menu : []
+  const displayedMenu = rawMenu.filter((item) =>
+    favoritesOnly ? favourites.includes(item.id) : true
+  )
 
   // Determine what content to render based on loading, error, or view state
   let content
@@ -104,7 +121,7 @@ function App() {
       />
     )
   } else if (view === 'done') {
-    content = (    // TODO (B5): show pickup time and total
+    content = (
       <div className="card">
         <h2>Order Placed Successfully!</h2>
         <p>Pickup Time: <strong>{lastOrder?.pickupTime}</strong></p>
@@ -123,7 +140,7 @@ function App() {
       />
     )
   } else {
-    content = ( /* TODO: your Week 2 vendor cards + MenuList go here */
+    content = (
       <>
         <section>
           <h2 className="section-title">Choose a vendor</h2>
@@ -140,8 +157,23 @@ function App() {
         </section>
         {selectedVendor && (
           <section>
-            <h2 className="section-title">Menu: {selectedVendor.name}</h2>
-            <MenuList items={selectedVendor.menu} onAdd={handleAddToCart} />
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+              <h2 className="section-title" style={{ margin: 0 }}>Menu: {selectedVendor.name}</h2>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', fontWeight: 600 }}>
+                <input
+                  type="checkbox"
+                  checked={favoritesOnly}
+                  onChange={(e) => setFavoritesOnly(e.target.checked)}
+                />
+                Favourites only ({favourites.length})
+              </label>
+            </div>
+            <MenuList
+              items={displayedMenu}
+              onAdd={handleAddToCart}
+              favourites={favourites}
+              onToggleFavorite={handleToggleFavorite}
+            />
           </section>
         )}
       </>

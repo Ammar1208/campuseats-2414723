@@ -1,13 +1,13 @@
 [
   {
-    "id": "2414723-kafe-ali",
-    "name": "Kafe Mahallah Ali",
-    "location": "Mahallah Ali, Ground Floor",
+    "id": "2414723-kafe-Uthman",
+    "name": "Kafe Mahallah Uthman",
+    "location": "Mahallah Uthman, Ground Floor",
     "openHours": "7:00 am - 10:00 pm",
     "isOpen": true,
     "menu": [
       {
-        "id": "2414723-ali-1",
+        "id": "2414723-uth-1",
         "name": "Buttermilk Chicken",
         "description": "Crispy chicken popcorn with creamy and aromatic buttermilk sauce",
         "price": 9,
@@ -15,7 +15,7 @@
         "available": true
       },
       {
-        "id": "2414723-ali-2",
+        "id": "2414723-uth-2",
         "name": "Chili Butter",
         "description": "Crispy chicken popcorn with creamy and spicy buttermilk sauce",
         "price": 10,
@@ -23,7 +23,7 @@
         "available": true
       },
       {
-        "id": "2414723-ali-3",
+        "id": "2414723-uth-3",
         "name": "Nasi Goreng Kampung",
         "description": "Traditional village-style fried chicken rice with anchovies and chillies",
         "price": 7.5,
@@ -31,7 +31,7 @@
         "available": true
       },
       {
-        "id": "2414723-ali-4",
+        "id": "2414723-uth-4",
         "name": "Mee Goreng Mamak",
         "description": "Yellow noodles stir-fried with spices, tofu, and vegetables",
         "price": 7,
@@ -39,7 +39,7 @@
         "available": true
       },
       {
-        "id": "2414723-ali-5",
+        "id": "2414723-uth-5",
         "name": "Roti Canai",
         "description": "Flaky flatbread served with dhal and sambal",
         "price": 1.5,
@@ -47,7 +47,7 @@
         "available": true
       },
       {
-        "id": "2414723-ali-6",
+        "id": "2414723-uth-6",
         "name": "Murtabak Ayam",
         "description": "Pan-fried flatbread stuffed with minced chicken, eggs and onions",
         "price": 6,
@@ -55,7 +55,7 @@
         "available": true
       },
       {
-        "id": "2414723-ali-7",
+        "id": "2414723-uth-7",
         "name": "Teh O Ais",
         "description": "Iced black tea zero sugar",
         "price": 2.5,
@@ -63,7 +63,7 @@
         "available": false
       },
       {
-        "id": "2414723-ali-8",
+        "id": "2414723-uth-8",
         "name": "Sirap Bandung",
         "description": "Rose syrup with condensed milk",
         "price": 3,
@@ -73,26 +73,149 @@
     ]
   },
   {
-    "id": "2414723-kafe-uthman",
-    "name": "Kafe Mahallah Uthman",
-    "location": "Mahallah Uthman, Ground Floor",
+    "id": "2415805-kafe-siddiq",
+    "name": "Kafe Mahallah Siddiq",
+    "location": "Mahallah Siddiq, Block C",
     "openHours": "7:00 am - 10:00 pm",
     "isOpen": true,
     "menu": [
       {
-        "id": "2414723-uth-1",
-        "name": "Nasi Ayam Gepuk",
-        "description": "Smashed fried chicken with sambal and rice",
+        "id": "2415805-s1",
+        "name": "Nasi Goreng Kampung",
+        "description": "...",
+        "price": 6.5,
+        "category": "Rice",
+        "available": true
+      },
+      {
+        "id": "2415805-s2-Naz",
+        "name": "Naz's Nasi Ayam Special",
+        "price": 8.5,
+        "category": "Rice",
+        "popular": true,
+        "special": true,
+        "available": true
+      },
+      {
+        "id": "2415805-s3",
+        "name": "Nasi Goreng Pattaya",
+        "description": "...",
         "price": 7,
         "category": "Rice",
         "available": true
       },
       {
-        "id": "2414723-uth-2",
-        "name": "Air Sirap",
-        "description": "Rose syrup drink",
-        "price": 1,
+        "id": "2415805-a1",
+        "name": "Ice Lemon Tea",
+        "description": "...",
+        "price": 2,
         "category": "Drinks",
+        "available": true
+      },
+      {
+        "id": "2415805-a2",
+        "name": "Rootbeer Float",
+        "description": "Macam A&W",
+        "price": 3.5,
+        "category": "Drinks",
+        "available": true
+      },
+      {
+        "id": "2415805-a3",
+        "name": "Iced Coffee",
+        "description": "...",
+        "price": 2,
+        "category": "Drinks",
+        "available": true
+      },
+      {
+        "id": "2415805-m1",
+        "name": "Mee Tarik",
+        "description": "...",
+        "price": 6.5,
+        "category": "Noodles",
+        "available": true
+      },
+      {
+        "id": "2415805-m2",
+        "name": "Mee Goreng Mamak",
+        "description": "...",
+        "price": 6,
+        "category": "Noodles",
+        "available": true
+      }
+
+    ]
+  },
+  {
+    "id": "2410995-my-restaurant",
+    "name": "Kafe Mahallah Ali",
+    "location": "Mahallah Ali, Block F",
+    "openHours": "8:00 am - 9:00 pm",
+    "isOpen": true,
+    "menu": [
+      {
+        "id": "2410995-m1",
+        "name": "Nasi Ayam Penyet",
+        "price": 9,
+        "category": "Rice",
+        "popular": true,
+        "available": true
+      },
+      {
+        "id": "2410995-m2",
+        "name": "Nasi Lemak",
+        "price": 5.5,
+        "category": "Rice",
+        "popular": true,
+        "available": true
+      },
+      {
+        "id": "2410995-m3",
+        "name": "Nasi Goreng Kampung",
+        "price": 6.5,
+        "category": "Rice",
+        "popular": true,
+        "available": true
+      },
+      {
+        "id": "2410995-m4",
+        "name": "Mee Goreng",
+        "price": 6,
+        "category": "Noodles",
+        "popular": true,
+        "available": true
+      },
+      {
+        "id": "2410995-m5",
+        "name": "Maggi Goreng",
+        "price": 5,
+        "category": "Noodles",
+        "popular": true,
+        "available": true
+      },
+      {
+        "id": "2410995-m6",
+        "name": "Air Bandung",
+        "price": 3,
+        "category": "Drinks",
+        "popular": true,
+        "available": true
+      },
+      {
+        "id": "2410995-m7",
+        "name": "Teh Ais",
+        "price": 2.5,
+        "category": "Drinks",
+        "popular": true,
+        "available": true
+      },
+      {
+        "id": "2410995-m8",
+        "name": "Milo Ais",
+        "price": 3,
+        "category": "Drinks",
+        "popular": true,
         "available": true
       }
     ]
