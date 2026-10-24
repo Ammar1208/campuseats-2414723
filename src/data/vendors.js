@@ -6,11 +6,11 @@ const vendors = [
  openHours: '8:00 am - 10:00 pm',
  isOpen: true,
  menu: [
- { id: 'Ali-1', name: 'Buttermilk Chicken', description: 'Crispy fried chicken steeped in a rich, creamy and aromatic buttermilk sauce', price: 9, category: 'Rice',
+ { id: 'Ali-1', name: 'Buttermilk Chicken', description: 'Crispy chicken popcorn with creamy and aromatic buttermilk sauce', price: 9, category: 'Rice',
 available: true },
- { id: 'Ali-2', name: 'Chili Butter', description: 'Crispy fried chicken steeped in a rich, creamy and spicy buttermilk sauce', price: 10, category:
+ { id: 'Ali-2', name: 'Chili Butter', description: 'Crispy chicken popcorn with creamy and spicy buttermilk sauce', price: 10, category:
 'Rice', available: true },
- { id: 'Ali-3', name: 'Teh O Ais', description: 'Refreshing iced black tea brewed to perfection and served cold', price: 2.5, category:
+ { id: 'Ali-3', name: 'Teh O Ais', description: 'Iced black tea', price: 2.5, category:
 'Drinks', available: false },
  ],
  },

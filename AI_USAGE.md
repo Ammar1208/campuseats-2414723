@@ -14,3 +14,9 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - What I asked for: Code for C3 Add to Cart
 - What I kept, changed or rejected, and why: Changing the code for MenuItemCard, Header and App
 - One thing the AI got wrong and how I fixed it: None
+
+## Week 3
+- Tool(s): Gemini
+- What I asked for: help with the code
+- What I kept, changed or rejected, and why: fix the code for app.jsx
+- One thing the AI got wrong and how I fixed it: None
