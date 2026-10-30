@@ -20,3 +20,9 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - What I asked for: help with the code
 - What I kept, changed or rejected, and why: fix the code for app.jsx
 - One thing the AI got wrong and how I fixed it: None
+
+## Week 4
+- Tool(s): Gemini
+- What I asked for: explain hooks and routes
+- What I kept, changed or rejected, and why: none
+- One thing the AI got wrong and how I fixed it: none

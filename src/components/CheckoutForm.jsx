@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router'
+import { useCart } from '../hooks/useCart.js'
 
 const MAHALLAHS = ['Ali', 'Aminah', 'Faruq', 'Asiah', 'Bilal', 'Hafsa', 'Uthman', 'Zubair']
 
@@ -19,9 +21,11 @@ function validate(values) {
   return errors
 }
 
-function CheckoutForm({ onPlaceOrder }) {
+export function CheckoutForm() {
   const [values, setValues] = useState({ name: '', mahallah: '', pickupTime: '' })
   const [errors, setErrors] = useState({})
+  const { placeOrder } = useCart()
+  const navigate = useNavigate()
 
   // One handler for every input: the input's name matches a key in values.
   function handleChange(event) {
@@ -36,7 +40,8 @@ function CheckoutForm({ onPlaceOrder }) {
 
     // TODO: if found has no keys, call onPlaceOrder(values)
     if (Object.keys(found).length === 0) {
-      onPlaceOrder(values)
+      placeOrder(values)
+      navigate('/orders')
     }
   }
 

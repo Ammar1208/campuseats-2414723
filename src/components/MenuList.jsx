@@ -1,6 +1,6 @@
 import MenuItemCard from './MenuItemCard.jsx'
 
-function MenuList({ items, onAdd, favourites, onToggleFavorite }) {
+export function MenuList({ items, favourites, onToggleFavorite }) {
   if (items.length === 0) {
     return <p className="muted">No items match your selection.</p>
   }
@@ -10,8 +10,7 @@ function MenuList({ items, onAdd, favourites, onToggleFavorite }) {
         <MenuItemCard
           key={item.id}
           item={item}
-          onAdd={onAdd}
-          isFavorite={favourites.includes(item.id)}
+          isFavorite={favourites?.includes(item.id)}
           onToggleFavorite={onToggleFavorite}
         />
       ))}
