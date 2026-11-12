@@ -1,21 +1,37 @@
+import { Link, useLocation } from 'react-router'
 import { useCart } from '../hooks/useCart.js'
+import { useAuth } from '../hooks/useAuth.js'
 
 export function MenuItemCard({ item, isFavorite, onToggleFavorite }) {
   const { addToCart } = useCart()
+  const { user } = useAuth()
+  const location = useLocation()
 
   return (
     <article className="card menu-card">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div className="thumb" aria-hidden="true">{item.name.charAt(0)}</div>
-        {onToggleFavorite && (
-          <button
-            type="button"
-            onClick={() => onToggleFavorite(item.id)}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '1.25rem' }}
-            title={isFavorite ? "Remove from favourites" : "Add to favourites"}
+        {user ? (
+          // Signed in: the heart toggles and is saved under ce-favs-<uid>
+          onToggleFavorite && (
+            <button
+              type="button"
+              onClick={() => onToggleFavorite(item.id)}
+              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '1.25rem' }}
+              title={isFavorite ? 'Remove from favourites' : 'Add to favourites'}
+            >
+              {isFavorite ? '❤️' : '🤍'}
+            </button>
+          )
+        ) : (
+          // Guest: no heart, just a link that returns here after login
+          <Link
+            to="/login"
+            state={{ from: location.pathname }}
+            style={{ fontSize: '0.8rem', textAlign: 'right' }}
           >
-            {isFavorite ? '❤️' : '🤍'}
-          </button>
+            Log in to save favourites
+          </Link>
         )}
       </div>
       <p className="tag">{item.category}</p>

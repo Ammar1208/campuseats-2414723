@@ -1,10 +1,14 @@
 import { CartContext } from './cart-context.js'
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
+import { useAuth } from '../hooks/useAuth.js'
 
 export function CartProvider({ children }) {
   const [cart, setCart] = useLocalStorage('campuseats-cart', [])
   const [orders, setOrders] = useLocalStorage('campuseats-orders', [])
-  const [favourites, setFavourites] = useLocalStorage('campuseats-favourites', [])
+  const { user } = useAuth()
+  // Feature 3 (Favourites): saved per user under ce-favs-<uid>.
+  // Guests get key null = a fixed empty list that is never saved.
+  const [favourites, setFavourites] = useLocalStorage(user ? 'ce-favs-' + user.uid : null, [])
 
   function addToCart(item) {
     setCart((prevCart) => {
@@ -50,6 +54,7 @@ export function CartProvider({ children }) {
   }
 
   function toggleFavorite(itemId) {
+    if (!user) return // favourites need an account
     setFavourites((prev) =>
       prev.includes(itemId) ? prev.filter((id) => id !== itemId) : [...prev, itemId]
     )
