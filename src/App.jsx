@@ -11,6 +11,7 @@ import { CartPage } from './pages/CartPage.jsx'
 import { OrdersPage } from './pages/OrdersPage.jsx'
 import { FavouritesPage } from './pages/FavouritesPage.jsx'
 import { NotFoundPage } from './pages/NotFoundPage.jsx'
+import SeedPage from './pages/SeedPage.jsx'
 
 function App() {
   return (
@@ -23,6 +24,8 @@ function App() {
               <Route path="vendor/:id" element={<VendorPage />} />
               <Route path="login" element={<LoginPage />} />
               <Route path="register" element={<RegisterPage />} />
+              {/* development only, so the seed page never goes online */}
+              {import.meta.env.DEV && <Route path="seed" element={<SeedPage />} />}
 
               {/* Everything inside ProtectedRoute needs a signed-in user */}
               <Route element={<ProtectedRoute />}>

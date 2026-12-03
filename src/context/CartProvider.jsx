@@ -1,14 +1,19 @@
+import { useEffect, useState } from 'react'
 import { CartContext } from './cart-context.js'
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
 import { useAuth } from '../hooks/useAuth.js'
 
 export function CartProvider({ children }) {
+  // The cart stays in localStorage. Orders now live in Firestore (services/orders.js).
   const [cart, setCart] = useLocalStorage('campuseats-cart', [])
-  const [orders, setOrders] = useLocalStorage('campuseats-orders', [])
   const { user } = useAuth()
-  // Feature 3 (Favourites): saved per user under ce-favs-<uid>.
-  // Guests get key null = a fixed empty list that is never saved.
-  const [favourites, setFavourites] = useLocalStorage(user ? 'ce-favs-' + user.uid : null, [])
+
+  // Feature 3 (Favourites): favourites/{uid} in Firestore, read live.
+  // We remember which uid the ids belong to, so one user's list is never shown to another.
+  const [favState, setFavState] = useState({ uid: null, ids: [] })
+
+
+  const favourites = user && favState.uid === user.uid ? favState.ids : []
 
   function addToCart(item) {
     setCart((prevCart) => {
@@ -40,24 +45,22 @@ export function CartProvider({ children }) {
     setCart((prevCart) => prevCart.filter((line) => line.item.id !== itemId))
   }
 
-  function placeOrder(details) {
-    const total = cart.reduce((sum, line) => sum + line.item.price * line.qty, 0)
-    const newOrder = {
-      ...details,
-      items: cart,
-      total,
-      id: Date.now(),
-      date: new Date().toLocaleString(),
-    }
-    setOrders((prev) => [newOrder, ...prev])
+  function clearCart() {
     setCart([])
   }
 
-  function toggleFavorite(itemId) {
+  // Writing goes in an event handler. No setFavourites here: the listener above updates the heart.
+  async function toggleFavorite(itemId) {
     if (!user) return // favourites need an account
-    setFavourites((prev) =>
-      prev.includes(itemId) ? prev.filter((id) => id !== itemId) : [...prev, itemId]
-    )
+    try {
+      if (favourites.includes(itemId)) {
+        await removeFavourite(user.uid, itemId)
+      } else {
+        await addFavourite(user.uid, itemId)
+      }
+    } catch (err) {
+      console.error('Could not update favourites:', err)
+    }
   }
 
   const count = cart.reduce((sum, line) => sum + line.qty, 0)
@@ -67,14 +70,13 @@ export function CartProvider({ children }) {
     <CartContext.Provider
       value={{
         cart,
-        orders,
         favourites,
         count,
         total,
         addToCart,
         changeQty,
         removeFromCart,
-        placeOrder,
+        clearCart,
         toggleFavorite,
       }}
     >

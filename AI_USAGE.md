@@ -30,5 +30,11 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 ## Week 5
 - Tool(s): Claude
 - What I asked for: Fix the code
-- What I kept, changed or rejected, and why: fix code forapp.jsx
+- What I kept, changed or rejected, and why: fix code for app.jsx
+- One thing the AI got wrong and how I fixed it: none
+
+## Week 6
+- Tool(s): Claude
+- What I asked for: Fix the codes
+- What I kept, changed or rejected, and why: fix code for cartProvider and etc.
 - One thing the AI got wrong and how I fixed it: none

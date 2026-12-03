@@ -1,6 +1,4 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
-import { useCart } from '../hooks/useCart.js'
 
 const MAHALLAHS = ['Ali', 'Aminah', 'Faruq', 'Asiah', 'Bilal', 'Hafsa', 'Uthman', 'Zubair']
 
@@ -10,22 +8,18 @@ function validate(values) {
   if (values.name.trim().length < 3) {
     errors.name = 'Enter your name (at least 3 characters).'
   }
-  // TODO: mahallah must be chosen
   if (!values.mahallah) {
     errors.mahallah = 'Choose your mahallah.'
   }
-  // TODO: pickupTime must be between '07:00' and '22:00' (strings compare fine)
   if (!values.pickupTime || values.pickupTime < '07:00' || values.pickupTime > '22:00') {
     errors.pickupTime = 'Choose a pickup time between 07:00 and 22:00.'
   }
   return errors
 }
 
-export function CheckoutForm() {
-  const [values, setValues] = useState({ name: '', mahallah: '', pickupTime: '' })
+export function CheckoutForm({ defaultName = '', onPlaceOrder }) {
+  const [values, setValues] = useState({ name: defaultName, mahallah: '', pickupTime: '' })
   const [errors, setErrors] = useState({})
-  const { placeOrder } = useCart()
-  const navigate = useNavigate()
 
   // One handler for every input: the input's name matches a key in values.
   function handleChange(event) {
@@ -38,10 +32,9 @@ export function CheckoutForm() {
     const found = validate(values)
     setErrors(found)
 
-    // TODO: if found has no keys, call onPlaceOrder(values)
+    // No errors: hand the details to the page (CartPage saves them to Firestore)
     if (Object.keys(found).length === 0) {
-      placeOrder(values)
-      navigate('/orders')
+      onPlaceOrder(values)
     }
   }
 
@@ -71,10 +64,8 @@ export function CheckoutForm() {
           <option key={m} value={m}>{m}</option>
         ))}
       </select>
-      {/* TODO: show errors.mahallah */}
       {errors.mahallah && <p className="field-error">{errors.mahallah}</p>}
 
-      {/* TODO: label + <input type="time" name="pickupTime" ...> + its error */}
       <label htmlFor="pickupTime">Pickup time</label>
       <input
         type="time"
