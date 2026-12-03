@@ -1,11 +1,22 @@
 import { collection, collectionGroup, doc, onSnapshot, writeBatch } from 'firebase/firestore'
 import { db } from '../firebase.js'
 
+// Your own shop is always listed first. Vendor ids start with the owner's matric number.
+const MY_MATRIC = '2414723'
+
+// Firestore returns documents ordered by id, so we move our own shop to the top here.
+// Array.sort is stable: the other vendors keep their original (id) order.
+function ownShopFirst(vendors) {
+  const rank = (v) => (v.id.startsWith(MY_MATRIC) ? 0 : 1)
+  return [...vendors].sort((a, b) => rank(a) - rank(b))
+}
+
 // Every subscribe function returns an unsubscribe function for useEffect cleanup.
 export function subscribeToVendors(onData, onError) {
   return onSnapshot(
     collection(db, 'vendors'),
-    (snapshot) => onData(snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))),
+    (snapshot) =>
+      onData(ownShopFirst(snapshot.docs.map((d) => ({ id: d.id, ...d.data() })))),
     onError,
   )
 }
@@ -44,7 +55,7 @@ export function subscribeToAllMenuItems(onData, onError) {
 export async function seedDemoData(vendors) {
   const batch = writeBatch(db)
   for (const { menu, id, ...vendor } of vendors) {
-    batch.set(doc(db, 'vendors', id), vendor)
+    batch.set(doc(db, 'vendors', id), vendor) 
     for (const { id: itemId, ...item } of menu) {
       batch.set(doc(db, 'vendors', id, 'menu', itemId), item)
     }

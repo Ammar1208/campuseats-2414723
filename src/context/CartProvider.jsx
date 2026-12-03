@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { CartContext } from './cart-context.js'
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
 import { useAuth } from '../hooks/useAuth.js'
+import { subscribeToFavourites, addFavourite, removeFavourite } from '../services/favourites.js'
 
 export function CartProvider({ children }) {
   // The cart stays in localStorage. Orders now live in Firestore (services/orders.js).
@@ -12,6 +13,15 @@ export function CartProvider({ children }) {
   // We remember which uid the ids belong to, so one user's list is never shown to another.
   const [favState, setFavState] = useState({ uid: null, ids: [] })
 
+  useEffect(() => {
+    if (!user) return
+    const unsubscribe = subscribeToFavourites(
+      user.uid,
+      (ids) => setFavState({ uid: user.uid, ids }),
+      (err) => console.error('Favourites listener failed:', err),
+    )
+    return unsubscribe // stop listening on logout / user change
+  }, [user])
 
   const favourites = user && favState.uid === user.uid ? favState.ids : []
 
