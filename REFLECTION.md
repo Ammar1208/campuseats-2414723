@@ -25,3 +25,27 @@ An order belongs to both a student and a vendor, so it doesn't fit under one ven
 Favourites are stored at favourites/{uid} with one field, itemIds, an array of menu item ids. They are written with setDoc(..., { merge: true }) using arrayUnion/arrayRemove, so the document is created on the first favourite. The line that reads it live, in services/favourites.js, is:
 onSnapshot(doc(db, 'favourites', uid), (snap) => onData(snap.exists() ? (snap.data().itemIds ?? []) : []), onError)
 CartProvider subscribes to it in a useEffect and cleans up on logout.
+
+# Week 7
+## 8. Copy one rule from your firestore.rules and explain it line by line: who is allowed, and which condition stops everyone else.
+This is my rule for deleting (cancelling) an order:
+
+```
+allow delete: if signedIn()
+              && resource.data.studentUid == request.auth.uid
+              && resource.data.status == 'Received';
+```
+
+The first line, signedIn(), checks that request.auth is not null, so someone who is not logged in is stopped straight away. The second line compares studentUid stored in the order with the uid of the person making the request, so only the student who placed the order can cancel it. This stops other students and also vendors, because their uid does not match. The third line checks that the status is still 'Received', so once the vendor has moved the order to Preparing, Ready or Collected, even the owner of the order cannot cancel it any more. All three conditions are joined with &&, so every one of them must be true. If any one is false, Firestore returns permission-denied. I tested this in the Rules Playground and the delete was denied once the order was Preparing.
+
+## 9. For users, vendors, menu and orders: who can read and who can write each one, according to your rules?
+
+| Collection | Who can read | Who can write |
+|---|---|---|
+| users | The user themselves, or an admin | Create: the user, only with role 'student'. Update: the user, but the role cannot change, or an admin (only an admin can change a role). Delete: admin only |
+| vendors | Anyone for approved shops. The shop owner and admins can also read unapproved ones | Create: a signed-in applicant with approved: false, or an admin. Update: the owner (but not approved or ownerUid) or an admin. Delete: admin only |
+| menu (vendors/{id}/menu) | Anyone, even without logging in | Only the owner of that shop or an admin |
+| orders | The student who placed it, the vendor who owns the shop, or an admin | Create: the student, for their own uid, with status 'Received'. Update: the vendor (only the status field) or the student (only pickupTime, while Received). Delete: the student, only while Received |
+
+## 10. Why is hiding the vendor buttons in React not enough to stop a student changing a menu price? What actually stops it?
+Hiding the buttons in React only changes what the page shows, and it runs in the browser, which the user controls. A student can open the browser console with F12, or write their own code, and call updateDoc on a menu item directly, without ever using my buttons. RoleRoute and the role checks in the Header only make the interface tidy for each role. What really stops the student is the Firestore Security Rules, because Google checks them on its servers for every request, no matter where the request comes from. My menu rule allows a write only if the user is an admin or if vendorOwner(vendorId) equals request.auth.uid, which is the owner of that shop. A student fails both checks, so Firestore returns permission-denied. I proved this in the Rules Playground, where a student updating a menu price was denied.

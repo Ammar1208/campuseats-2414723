@@ -38,3 +38,9 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - What I asked for: Fix the codes
 - What I kept, changed or rejected, and why: fix code for cartProvider and etc.
 - One thing the AI got wrong and how I fixed it: none
+
+## Week 7
+- Tool(s): Claude
+- What I asked for: help with the codes, setup the firebase rules and rules playground.
+- What I kept, changed or rejected, and why: none
+- One thing the AI got wrong and how I fixed it: none

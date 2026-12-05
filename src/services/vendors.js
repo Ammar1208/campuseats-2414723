@@ -1,24 +1,22 @@
-import { collection, collectionGroup, doc, onSnapshot, writeBatch } from 'firebase/firestore'
+import {
+  collection, collectionGroup, doc, onSnapshot, query, where,
+  addDoc, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp,
+} from 'firebase/firestore'
 import { db } from '../firebase.js'
 
 // Your own shop is always listed first. Vendor ids start with the owner's matric number.
 const MY_MATRIC = '2414723'
-
-// Firestore returns documents ordered by id, so we move our own shop to the top here.
-// Array.sort is stable: the other vendors keep their original (id) order.
 function ownShopFirst(vendors) {
   const rank = (v) => (v.id.startsWith(MY_MATRIC) ? 0 : 1)
   return [...vendors].sort((a, b) => rank(a) - rank(b))
 }
 
-// Every subscribe function returns an unsubscribe function for useEffect cleanup.
+const list = (s) => s.docs.map((d) => ({ id: d.id, ...d.data() }))
+
+// Students only see approved stalls (and the rules only allow that query).
 export function subscribeToVendors(onData, onError) {
-  return onSnapshot(
-    collection(db, 'vendors'),
-    (snapshot) =>
-      onData(ownShopFirst(snapshot.docs.map((d) => ({ id: d.id, ...d.data() })))),
-    onError,
-  )
+  const q = query(collection(db, 'vendors'), where('approved', '==', true))
+  return onSnapshot(q, (s) => onData(ownShopFirst(list(s))), onError)
 }
 
 export function subscribeToVendor(vendorId, onData, onError) {
@@ -31,8 +29,6 @@ export function subscribeToVendor(vendorId, onData, onError) {
 
 // Menus are a subcollection: vendors/{vendorId}/menu/{itemId}
 export function subscribeToMenu(vendorId, onData, onError) {
-  // TODO 1: same as subscribeToVendors, but listen to the menu subcollection.
-  // Each item also gets vendorId so the cart knows which vendor it belongs to.
   return onSnapshot(
     collection(db, 'vendors', vendorId, 'menu'),
     (snapshot) => onData(snapshot.docs.map((d) => ({ id: d.id, vendorId, ...d.data() }))),
@@ -40,8 +36,7 @@ export function subscribeToMenu(vendorId, onData, onError) {
   )
 }
 
-// Feature 3 (Favourites page): every menu item of every vendor, in one listener.
-// d.ref.parent.parent is the vendor document that owns the menu item.
+// Favourites page: every menu item of every vendor, in one listener.
 export function subscribeToAllMenuItems(onData, onError) {
   return onSnapshot(
     collectionGroup(db, 'menu'),
@@ -51,11 +46,49 @@ export function subscribeToAllMenuItems(onData, onError) {
   )
 }
 
+export function subscribeToMyVendor(uid, onData, onError) {
+  const q = query(collection(db, 'vendors'), where('ownerUid', '==', uid))
+  return onSnapshot(q, (s) => onData(list(s)[0] ?? null), onError)
+}
+
+export function subscribeToPendingVendors(onData, onError) {
+  const q = query(collection(db, 'vendors'), where('approved', '==', false))
+  return onSnapshot(q, (s) => onData(list(s)), onError)
+}
+
+export function applyAsVendor(user, { name, location, openHours }) {
+  return addDoc(collection(db, 'vendors'), {
+    name, location, openHours, isOpen: false,
+    approved: false, ownerUid: user.uid, createdAt: serverTimestamp(),
+  })
+}
+
+// Approve the stall AND make its owner a vendor: both or neither.
+export async function approveVendor(vendor) {
+  const batch = writeBatch(db)
+  batch.update(doc(db, 'vendors', vendor.id), { approved: true })
+  batch.update(doc(db, 'users', vendor.ownerUid), { role: 'vendor' })
+  await batch.commit()
+}
+
+export const setVendorOpen = (vendorId, isOpen) => updateDoc(doc(db, 'vendors', vendorId), { isOpen })
+
+export async function addMenuItem(vendorId, item) {
+  const ref = doc(collection(db, 'vendors', vendorId, 'menu'))
+  await setDoc(ref, { ...item, photoUrl: item.photoUrl || null, available: true })
+}
+
+export const setItemAvailable = (vendorId, itemId, available) =>
+  updateDoc(doc(db, 'vendors', vendorId, 'menu', itemId), { available })
+
+export const deleteMenuItem = (vendorId, itemId) =>
+  deleteDoc(doc(db, 'vendors', vendorId, 'menu', itemId))
+
 // One-off: copy public/api/vendors.json into Firestore. A batch writes all or nothing.
 export async function seedDemoData(vendors) {
   const batch = writeBatch(db)
   for (const { menu, id, ...vendor } of vendors) {
-    batch.set(doc(db, 'vendors', id), vendor) 
+    batch.set(doc(db, 'vendors', id), { ...vendor, approved: true, ownerUid: null }) // CHANGED
     for (const { id: itemId, ...item } of menu) {
       batch.set(doc(db, 'vendors', id, 'menu', itemId), item)
     }

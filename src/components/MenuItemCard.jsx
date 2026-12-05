@@ -10,7 +10,9 @@ export function MenuItemCard({ item, isFavorite, onToggleFavorite }) {
   return (
     <article className="card menu-card">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-        <div className="thumb" aria-hidden="true">{item.name.charAt(0)}</div>
+        {item.photoUrl
+          ? <img className="photo" src={item.photoUrl} alt={item.name} />
+          : <div className="thumb" aria-hidden="true">{item.name.charAt(0)}</div>}
         {user ? (
           // Signed in: the heart toggles and is saved under ce-favs-<uid>
           onToggleFavorite && (

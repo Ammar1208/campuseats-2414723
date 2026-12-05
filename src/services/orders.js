@@ -4,6 +4,8 @@ import {
 } from 'firebase/firestore'
 import { db } from '../firebase.js'
 
+export const STATUSES = ['Received', 'Preparing', 'Ready', 'Collected']
+
 // One order per vendor in the cart, all in a single batch.
 export async function placeOrders(user, cart, details) {
   const byVendor = new Map()
@@ -14,7 +16,7 @@ export async function placeOrders(user, cart, details) {
 
   const batch = writeBatch(db)
   for (const [vendorId, lines] of byVendor) {
-    const ref = doc(collection(db, 'orders')) // new document, auto id
+    const ref = doc(collection(db, 'orders'))
     batch.set(ref, {
       studentUid: user.uid,
       studentName: details.name,
@@ -22,6 +24,7 @@ export async function placeOrders(user, cart, details) {
       pickupTime: details.pickupTime,
       vendorId,
       vendorName: lines[0].item.vendorName,
+      vendorOwnerUid: lines[0].item.vendorOwnerUid ?? null, // NEW
       items: lines.map(({ item, qty }) => ({ itemId: item.id, name: item.name, price: item.price, qty })),
       total: lines.reduce((sum, { item, qty }) => sum + item.price * qty, 0),
       status: 'Received',
@@ -32,13 +35,11 @@ export async function placeOrders(user, cart, details) {
 }
 
 export function subscribeToMyOrders(uid, onData, onError) {
-  // TODO 3: only this student's orders
   const q = query(collection(db, 'orders'), where('studentUid', '==', uid))
   return onSnapshot(
     q,
     (snapshot) => {
       const orders = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
-      // newest first; sorted here because where() + orderBy() on another field needs an index
       orders.sort((a, b) => (b.createdAt?.toMillis?.() ?? Date.now()) - (a.createdAt?.toMillis?.() ?? Date.now()))
       onData(orders)
     },
@@ -46,13 +47,19 @@ export function subscribeToMyOrders(uid, onData, onError) {
   )
 }
 
-// Update: change ONE field. The other fields of the order stay as they are.
+// NEW: the vendor's own orders
+export function subscribeToVendorOrders(ownerUid, onData, onError) {
+  const q = query(collection(db, 'orders'), where('vendorOwnerUid', '==', ownerUid))
+  return onSnapshot(q, (s) => onData(s.docs.map((d) => ({ id: d.id, ...d.data() }))), onError)
+}
+
+// NEW: vendor moves an order forward
+export const updateOrderStatus = (orderId, status) => updateDoc(doc(db, 'orders', orderId), { status })
+
 export function changePickupTime(orderId, pickupTime) {
   return updateDoc(doc(db, 'orders', orderId), { pickupTime })
 }
 
-// Delete: remove the whole document.
 export function cancelOrder(orderId) {
-  // TODO 5: return the Promise so the caller can wait for it
   return deleteDoc(doc(db, 'orders', orderId))
 }

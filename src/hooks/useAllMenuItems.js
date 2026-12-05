@@ -17,7 +17,12 @@ export function useAllMenuItems() {
   }, [])
 
   const names = new Map((vendors ?? []).map((v) => [v.id, v.name]))
-  const allItems = (items ?? []).map((item) => ({ ...item, vendorName: names.get(item.vendorId) ?? '' }))
+  const owners = new Map((vendors ?? []).map((v) => [v.id, v.ownerUid ?? null]))
+  const allItems = (items ?? []).map((item) => ({
+    ...item,
+    vendorName: names.get(item.vendorId) ?? '',
+    vendorOwnerUid: owners.get(item.vendorId) ?? null,
+  }))
 
   return { items: allItems, loading: (vendors === null || items === null) && !error, error }
 }
