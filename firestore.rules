@@ -65,5 +65,12 @@ service cloud.firestore {
                     && resource.data.studentUid == request.auth.uid
                     && resource.data.status == 'Received';
     }
+
+    // Feature 3 (Favourites): only that user can read or write their own list.
+    match /favourites/{uid} {
+      allow read, delete: if isUser(uid);
+      allow create, update: if isUser(uid)
+                            && request.resource.data.keys().hasOnly(['itemIds']);
+    }
   }
 }
