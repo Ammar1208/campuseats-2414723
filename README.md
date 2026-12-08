@@ -6,7 +6,7 @@ Live: https://campuseats-2414723.web.app
 |---------|----------------------|
 | 2414723 | Kafe Mahallah Uthman |
 | 2410995 | Kafe Mahallah Ali    |
-| 2415805 | Vendors Kafe Mahallah siddiq    |
+| 2415805 | Kafe Mahallah siddiq |
 
 # React + Vite
 
