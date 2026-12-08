@@ -1,17 +1,18 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { CartContext } from './cart-context.js'
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
 import { useAuth } from '../hooks/useAuth.js'
-import { subscribeToFavourites, addFavourite, removeFavourite } from '../services/favourites.js'
+import { subscribeToFavourites, saveFavourites } from '../services/favourites.js'
+import { toggleFavourite } from '../features.js'
+
+const NO_FAVOURITES = [] // one shared empty array, so a guest does not get a new [] every render
 
 export function CartProvider({ children }) {
-  // The cart stays in localStorage. Orders now live in Firestore (services/orders.js).
   const [cart, setCart] = useLocalStorage('campuseats-cart', [])
   const { user } = useAuth()
 
-  // Feature 3 (Favourites): favourites/{uid} in Firestore, read live.
-  // We remember which uid the ids belong to, so one user's list is never shown to another.
-  const [favState, setFavState] = useState({ uid: null, ids: [] })
+  // Favourites live in Firestore (favourites/{uid}). Remember which uid the ids belong to.
+  const [favState, setFavState] = useState({ uid: null, ids: NO_FAVOURITES })
 
   useEffect(() => {
     if (!user) return
@@ -20,77 +21,51 @@ export function CartProvider({ children }) {
       (ids) => setFavState({ uid: user.uid, ids }),
       (err) => console.error('Favourites listener failed:', err),
     )
-    return unsubscribe // stop listening on logout / user change
+    return unsubscribe
   }, [user])
 
-  const favourites = user && favState.uid === user.uid ? favState.ids : []
+  const favourites = user && favState.uid === user.uid ? favState.ids : NO_FAVOURITES
 
-  function addToCart(item) {
-    setCart((prevCart) => {
-      const existingLine = prevCart.find((line) => line.item.id === item.id)
-      if (existingLine) {
-        return prevCart.map((line) =>
-          line.item.id === item.id ? { ...line, qty: line.qty + 1 } : line
-        )
-      }
-      return [...prevCart, { item, qty: 1 }]
+  // useCallback: the SAME function every render, so memo(MenuItemCard) can skip work.
+  const addToCart = useCallback((item) => {
+    setCart((prev) => {
+      const existing = prev.find((line) => line.item.id === item.id)
+      if (existing) return prev.map((line) => (line.item.id === item.id ? { ...line, qty: line.qty + 1 } : line))
+      return [...prev, { item, qty: 1 }]
     })
-  }
+  }, [setCart])
 
-  function changeQty(itemId, delta) {
-    setCart((prevCart) =>
-      prevCart
-        .map((line) => {
-          if (line.item.id === itemId) {
-            const newQty = line.qty + delta
-            return newQty > 0 ? { ...line, qty: newQty } : null
-          }
-          return line
-        })
-        .filter(Boolean)
-    )
-  }
+  const changeQty = useCallback((itemId, delta) => {
+    setCart((prev) => prev
+      .map((line) => (line.item.id === itemId ? { ...line, qty: line.qty + delta } : line))
+      .filter((line) => line.qty > 0))
+  }, [setCart])
 
-  function removeFromCart(itemId) {
-    setCart((prevCart) => prevCart.filter((line) => line.item.id !== itemId))
-  }
+  const removeFromCart = useCallback((itemId) => {
+    setCart((prev) => prev.filter((line) => line.item.id !== itemId))
+  }, [setCart])
 
-  function clearCart() {
+  const clearCart = useCallback(() => {
     setCart([])
-  }
+  }, [setCart])
 
-  // Writing goes in an event handler. No setFavourites here: the listener above updates the heart.
-  async function toggleFavorite(itemId) {
+  // Feature 3: the pure function decides the new list, Firestore stores it.
+  // The listener above updates the heart, so no setState here.
+  const toggleFavorite = useCallback(async (itemId) => {
     if (!user) return // favourites need an account
     try {
-      if (favourites.includes(itemId)) {
-        await removeFavourite(user.uid, itemId)
-      } else {
-        await addFavourite(user.uid, itemId)
-      }
+      await saveFavourites(user.uid, toggleFavourite(favourites, itemId))
     } catch (err) {
       console.error('Could not update favourites:', err)
     }
-  }
+  }, [user, favourites])
 
-  const count = cart.reduce((sum, line) => sum + line.qty, 0)
-  const total = cart.reduce((sum, line) => sum + line.item.price * line.qty, 0)
+  // useMemo: a new value object only when something it holds has changed.
+  const value = useMemo(() => {
+    const count = cart.reduce((sum, line) => sum + line.qty, 0)
+    const total = cart.reduce((sum, line) => sum + line.item.price * line.qty, 0)
+    return { cart, favourites, count, total, addToCart, changeQty, removeFromCart, clearCart, toggleFavorite }
+  }, [cart, favourites, addToCart, changeQty, removeFromCart, clearCart, toggleFavorite])
 
-  return (
-    <CartContext.Provider
-      value={{
-        cart,
-        favourites,
-        count,
-        total,
-        addToCart,
-        changeQty,
-        removeFromCart,
-        clearCart,
-        toggleFavorite,
-      }}
-    >
-      {children}
-    </CartContext.Provider>
-  )
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }

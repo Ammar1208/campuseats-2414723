@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { subscribeToVendors, subscribeToAllMenuItems } from '../services/vendors.js'
 
 // Every menu item of every vendor, each with its vendorName. Two listeners, two cleanups.
@@ -16,13 +16,15 @@ export function useAllMenuItems() {
     }
   }, [])
 
-  const names = new Map((vendors ?? []).map((v) => [v.id, v.name]))
-  const owners = new Map((vendors ?? []).map((v) => [v.id, v.ownerUid ?? null]))
-  const allItems = (items ?? []).map((item) => ({
-    ...item,
-    vendorName: names.get(item.vendorId) ?? '',
-    vendorOwnerUid: owners.get(item.vendorId) ?? null,
-  }))
+  const allItems = useMemo(() => {
+    const names = new Map((vendors ?? []).map((v) => [v.id, v.name]))
+    const owners = new Map((vendors ?? []).map((v) => [v.id, v.ownerUid ?? null]))
+    return (items ?? []).map((item) => ({
+      ...item,
+      vendorName: names.get(item.vendorId) ?? '',
+      vendorOwnerUid: owners.get(item.vendorId) ?? null,
+    }))
+  }, [vendors, items])
 
   return { items: allItems, loading: (vendors === null || items === null) && !error, error }
 }

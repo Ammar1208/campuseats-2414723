@@ -5,7 +5,8 @@ import { Loading, ErrorMessage } from '../components/Status.jsx'
 
 export function FavouritesPage() {
   const { items, loading, error } = useAllMenuItems()
-  const { favourites, toggleFavorite } = useCart()
+  const { favourites, toggleFavorite, addToCart } = useCart()
+  
 
   if (loading) return <Loading />
   if (error) return <ErrorMessage message={error} onRetry={() => window.location.reload()} />
@@ -18,10 +19,11 @@ export function FavouritesPage() {
       {favoriteItems.length === 0 ? (
         <p className="muted">No favourite items added yet. Click the heart icon on any menu item!</p>
       ) : (
-        <MenuList
+          <MenuList
           items={favoriteItems}
           favourites={favourites}
           onToggleFavorite={toggleFavorite}
+          onAdd={addToCart}
         />
       )}
     </section>

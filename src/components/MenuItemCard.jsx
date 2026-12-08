@@ -1,9 +1,8 @@
+import { memo } from 'react'
 import { Link, useLocation } from 'react-router'
-import { useCart } from '../hooks/useCart.js'
 import { useAuth } from '../hooks/useAuth.js'
 
-export function MenuItemCard({ item, isFavorite, onToggleFavorite }) {
-  const { addToCart } = useCart()
+export function MenuItemCard({ item, isFavorite, onToggleFavorite, onAdd }) {
   const { user } = useAuth()
   const location = useLocation()
 
@@ -14,7 +13,6 @@ export function MenuItemCard({ item, isFavorite, onToggleFavorite }) {
           ? <img className="photo" src={item.photoUrl} alt={item.name} />
           : <div className="thumb" aria-hidden="true">{item.name.charAt(0)}</div>}
         {user ? (
-          // Signed in: the heart toggles and is saved under ce-favs-<uid>
           onToggleFavorite && (
             <button
               type="button"
@@ -26,7 +24,6 @@ export function MenuItemCard({ item, isFavorite, onToggleFavorite }) {
             </button>
           )
         ) : (
-          // Guest: no heart, just a link that returns here after login
           <Link
             to="/login"
             state={{ from: location.pathname }}
@@ -40,11 +37,12 @@ export function MenuItemCard({ item, isFavorite, onToggleFavorite }) {
       <h3>{item.name}</h3>
       <p className="muted">{item.description}</p>
       <p className="price">RM {item.price.toFixed(2)}</p>
-      <button className="btn" disabled={!item.available} onClick={() => addToCart(item)}>
+      <button className="btn" disabled={!item.available} onClick={() => onAdd(item)}>
         {item.available ? 'Add to cart' : 'Sold out'}
       </button>
     </article>
   )
 }
 
-export default MenuItemCard
+// re-render only when item, isFavorite, onToggleFavorite or onAdd change
+export default memo(MenuItemCard)
