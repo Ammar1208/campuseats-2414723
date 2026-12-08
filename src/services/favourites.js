@@ -20,3 +20,8 @@ export function addFavourite(uid, itemId) {
 export function removeFavourite(uid, itemId) {
   return setDoc(doc(db, 'favourites', uid), { itemIds: arrayRemove(itemId) }, { merge: true })
 }
+
+// Writes the whole list. Allowed by the rule (only the itemIds field).
+export function saveFavourites(uid, itemIds) {
+  return setDoc(doc(db, 'favourites', uid), { itemIds })
+}
