@@ -56,3 +56,9 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - What I asked for: Step-by-step help with Week 9 Part B (manifest, service worker, install button, favourites shortcut).
 - What I kept, changed or rejected, and why: I kept the suggested manifest, service worker, registerSW.js, useInstallPrompt hook and firebase.json header, and added the Install button to my Header. I added the shortcut icons from the lab files to public/icons/. I did not add the lab's 600px CSS block because my index.css already has a similar phone layout rule. For my feature (digit 3, favourites), I added a "My favourites" shortcut to /favourites, which needed no React changes because the page already existed.
 - One thing the AI got wrong and how I fixed it: None
+
+## Week 10
+- Tool(s): Claude
+- What I asked for: Step-by-step help with Week 10 Part B (Workbox, runtime caching, update prompt, favourites step).
+- What I kept, changed or rejected, and why: I replaced my hand-written worker with vite-plugin-pwa, added ReloadPrompt and the README table, and changed the favourite heart from an emoji to precached SVG files.
+- One thing the AI got wrong and how I fixed it: My Week 9 log draft from Claude said "shortcut icons" when they were app icons. I corrected it.
