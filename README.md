@@ -8,6 +8,15 @@ Live: https://campuseats-2414723.web.app
 | 2410995 | Kafe Mahallah Ali    |
 | 2415805 | Kafe Mahallah siddiq |
 
+## Offline behaviour
+| Request | Handled by | Strategy | Why |
+|---|---|---|---|
+| App shell (HTML, JS, CSS) | Precache | Precache | Opens instantly, offline |
+| Page URLs (/, /vendor/:id) | navigateFallback | index.html | React Router draws the correct page from one file |
+| /__/auth/ (Google sign-in) | Denylist | Network only | Sign-in needs the real Firebase page |
+| Menu photos (links) | menu-images | Cache first | Photos rarely change, and this saves mobile data |
+| Firestore and Auth | Not the worker | (Week 11) | Firestore has its own offline cache |
+
 # React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
