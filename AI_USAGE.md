@@ -62,3 +62,9 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - What I asked for: Step-by-step help with Week 10 Part B (Workbox, runtime caching, update prompt, favourites step).
 - What I kept, changed or rejected, and why: I replaced my hand-written worker with vite-plugin-pwa, added ReloadPrompt and the README table, and changed the favourite heart from an emoji to precached SVG files.
 - One thing the AI got wrong and how I fixed it: My Week 9 log draft from Claude said "shortcut icons" when they were app icons. I corrected it.
+
+## Week 11
+- Tool(s): Claude
+- What I asked for: Step-by-step help with Week 11 Part B (offline persistence, online status, queued orders, offline favourites).
+- What I kept, changed or rejected, and why: I added Firestore persistence, the offline banner and test, and queued orders and menu items. I left out the emulator import because I don't use emulators. Favourite hearts show "Waiting to sync" until the server has the change.
+- One thing the AI got wrong and how I fixed it: None
