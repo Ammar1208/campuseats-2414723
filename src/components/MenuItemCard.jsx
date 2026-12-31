@@ -1,10 +1,11 @@
-import { memo } from 'react'
+import { memo, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { useAuth } from '../hooks/useAuth.js'
 
 export function MenuItemCard({ item, isFavorite, onToggleFavorite, onAdd }) {
   const { user } = useAuth()
   const location = useLocation()
+  const [popping, setPopping] = useState(false)
 
   return (
     <article className="card menu-card">
@@ -16,11 +17,22 @@ export function MenuItemCard({ item, isFavorite, onToggleFavorite, onAdd }) {
           onToggleFavorite && (
             <button
               type="button"
-              onClick={() => onToggleFavorite(item.id)}
-              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '1.25rem' }}
+              className="heart-btn"
+              onClick={() => {
+                setPopping(true)
+                onToggleFavorite(item.id)
+              }}
+              aria-label={`Favourite ${item.name}`}
+              aria-pressed={Boolean(isFavorite)}
               title={isFavorite ? 'Remove from favourites' : 'Add to favourites'}
             >
-              {isFavorite ? '❤️' : '🤍'}
+              <span
+                className={popping ? 'heart-icon is-popping' : 'heart-icon'}
+                onAnimationEnd={() => setPopping(false)}
+              >
+                <img className="heart-off" src="/heart-outline.svg" alt="" />
+                <img className="heart-on" src="/heart.svg" alt="" />
+              </span>
             </button>
           )
         ) : (

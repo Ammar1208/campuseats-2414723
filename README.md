@@ -16,6 +16,8 @@ Live: https://campuseats-2414723.web.app
 | /__/auth/ (Google sign-in) | Denylist | Network only | Sign-in needs the real Firebase page |
 | Menu photos (links) | menu-images | Cache first | Photos rarely change, and this saves mobile data |
 | Firestore and Auth | Not the worker | (Week 11) | Firestore has its own offline cache |
+| Favourite heart icons (SVG) | Precache | Precache | Shows offline |
+| Favourites data | Not the worker | Firestore (Week 11) | It is user data, not a file |
 
 # React + Vite
 

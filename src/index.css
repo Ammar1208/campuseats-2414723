@@ -210,3 +210,50 @@ wrap; }
   max-width: calc(100vw - 2rem);
 }
 .reload-prompt .btn { width: auto; margin-top: 0; }
+
+/* Favourite heart button */
+.heart-btn {
+  position: relative; flex-shrink: 0; width: 44px; height: 44px; padding: 0;
+  border: 0; border-radius: 50%; cursor: pointer;
+  background: linear-gradient(145deg, #fff, #f3f4f7);
+  box-shadow: -2px -2px 6px #fff, 3px 4px 10px rgba(70, 40, 60, 0.14);
+  transition: box-shadow 250ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.heart-icon {
+  position: absolute; inset: 8px;
+  transition: transform 250ms ease, filter 250ms ease;
+  filter: drop-shadow(0 2px 2px rgba(120, 40, 75, 0.2));
+}
+.heart-icon img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  opacity: 0; transition: opacity 250ms ease;
+}
+.heart-btn[aria-pressed='false'] .heart-off,
+.heart-btn[aria-pressed='true'] .heart-on { opacity: 1; }
+.heart-btn[aria-pressed='true'] {
+  box-shadow: -2px -2px 6px #fff, 3px 4px 10px rgba(70, 40, 60, 0.14), 0 0 12px rgba(240, 49, 111, 0.28);
+}
+.heart-btn[aria-pressed='true'] .heart-icon {
+  filter: drop-shadow(0 3px 3px rgba(180, 20, 80, 0.32));
+}
+.heart-btn:focus-visible { outline: 3px solid #b0124a; outline-offset: 3px; }
+@media (hover: hover) {
+  .heart-btn:hover {
+    box-shadow: -3px -3px 8px #fff, 4px 7px 14px rgba(70, 40, 60, 0.18), 0 0 12px rgba(240, 49, 111, 0.22);
+  }
+  .heart-btn:hover .heart-icon { transform: translateY(-1px) scale(1.08); }
+}
+.heart-btn:active { box-shadow: inset 2px 2px 5px rgba(70, 40, 60, 0.14), inset -2px -2px 5px #fff; }
+.heart-icon.is-popping { animation: heart-pop 320ms ease-out; }
+@keyframes heart-pop {
+  25% { transform: scale(0.86); }
+  50% { transform: scale(1.18); }
+  70% { transform: scale(0.98); }
+  85% { transform: scale(1.06); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heart-btn, .heart-icon, .heart-icon img { transition: none; }
+  .heart-icon.is-popping { animation: none; }
+  .heart-btn:hover .heart-icon { transform: none; }
+}
