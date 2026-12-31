@@ -8,7 +8,7 @@ import { Loading, ErrorMessage } from '../components/Status.jsx'
 export function VendorPage() {
   const { id } = useParams()
   const { vendor, menu, loading, error } = useVendor(id)
-  const { favourites, toggleFavorite, addToCart } = useCart()
+  const { favourites, pendingFavourites, toggleFavorite, addToCart } = useCart()
 
   // Each cart line must know its vendor. useMemo keeps the SAME item objects
   // between renders, so memo(MenuItemCard) can skip unchanged cards.
@@ -26,7 +26,13 @@ export function VendorPage() {
       <p><Link to="/">← All vendors</Link></p>
       <h2 className="section-title">{vendor.name}</h2>
       <p className="muted">{vendor.location} · {vendor.openHours}</p>
-      <MenuList items={items} favourites={favourites} onToggleFavorite={toggleFavorite} onAdd={addToCart} />
+      <MenuList
+        items={items}
+        favourites={favourites}
+        pendingIds={pendingFavourites}
+        onToggleFavorite={toggleFavorite}
+        onAdd={addToCart}
+      />
     </section>
   )
 }

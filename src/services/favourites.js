@@ -3,11 +3,12 @@ import { db } from '../firebase.js'
 
 // Feature 3: favourites/{uid} = { itemIds: [ ...menu item ids ] }
 
-// Live: calls onData with the array of ids (empty if the document does not exist yet).
+// Live: passes the ids, and whether a change is still waiting to reach the server.
 export function subscribeToFavourites(uid, onData, onError) {
   return onSnapshot(
     doc(db, 'favourites', uid),
-    (snap) => onData(snap.exists() ? (snap.data().itemIds ?? []) : []),
+    { includeMetadataChanges: true },
+    (snap) => onData(snap.exists() ? (snap.data().itemIds ?? []) : [], snap.metadata.hasPendingWrites),
     onError,
   )
 }

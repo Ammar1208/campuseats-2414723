@@ -1,4 +1,4 @@
-# 2414723 · BICS 3301 · Section 2 
+# 2414723 · BICS 3301 · Section 2
 Live: https://campuseats-2414723.web.app
 
 ## Vendors
@@ -15,10 +15,9 @@ Live: https://campuseats-2414723.web.app
 | Page URLs (/, /vendor/:id) | navigateFallback | index.html | React Router draws the correct page from one file |
 | /__/auth/ (Google sign-in) | Denylist | Network only | Sign-in needs the real Firebase page |
 | Menu photos (links) | menu-images | Cache first | Photos rarely change, and this saves mobile data |
-| Firestore and Auth | Not the worker | (Week 11) | Firestore has its own offline cache |
-| Favourite heart icons (SVG) | Precache | Precache | Shows offline |
-| Favourites data | Not the worker | Firestore (Week 11) | It is user data, not a file |
 | Firestore data | Firestore local cache | Read from IndexedDB, writes queued | Menus and orders work without a signal |
+| Favourite heart icons (SVG) | Precache | Precache | Shows offline |
+| Favourites data | Firestore local cache | Queued write | Heart changes at once and syncs later |
 
 ## Offline checklist
 - [ ] Visit home and one vendor online, go offline, reload: menus show

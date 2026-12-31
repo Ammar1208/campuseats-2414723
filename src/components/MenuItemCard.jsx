@@ -2,7 +2,7 @@ import { memo, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { useAuth } from '../hooks/useAuth.js'
 
-export function MenuItemCard({ item, isFavorite, onToggleFavorite, onAdd }) {
+export function MenuItemCard({ item, isFavorite, isPending, onToggleFavorite, onAdd }) {
   const { user } = useAuth()
   const location = useLocation()
   const [popping, setPopping] = useState(false)
@@ -15,25 +15,28 @@ export function MenuItemCard({ item, isFavorite, onToggleFavorite, onAdd }) {
           : <div className="thumb" aria-hidden="true">{item.name.charAt(0)}</div>}
         {user ? (
           onToggleFavorite && (
-            <button
-              type="button"
-              className="heart-btn"
-              onClick={() => {
-                setPopping(true)
-                onToggleFavorite(item.id)
-              }}
-              aria-label={`Favourite ${item.name}`}
-              aria-pressed={Boolean(isFavorite)}
-              title={isFavorite ? 'Remove from favourites' : 'Add to favourites'}
-            >
-              <span
-                className={popping ? 'heart-icon is-popping' : 'heart-icon'}
-                onAnimationEnd={() => setPopping(false)}
+            <div style={{ textAlign: 'right' }}>
+              <button
+                type="button"
+                className="heart-btn"
+                onClick={() => {
+                  setPopping(true)
+                  onToggleFavorite(item.id)
+                }}
+                aria-label={`Favourite ${item.name}`}
+                aria-pressed={Boolean(isFavorite)}
+                title={isFavorite ? 'Remove from favourites' : 'Add to favourites'}
               >
-                <img className="heart-off" src="/heart-outline.svg" alt="" />
-                <img className="heart-on" src="/heart.svg" alt="" />
-              </span>
-            </button>
+                <span
+                  className={popping ? 'heart-icon is-popping' : 'heart-icon'}
+                  onAnimationEnd={() => setPopping(false)}
+                >
+                  <img className="heart-off" src="/heart-outline.svg" alt="" />
+                  <img className="heart-on" src="/heart.svg" alt="" />
+                </span>
+              </button>
+              {isPending && <p className="pending-note" role="status">Waiting to sync</p>}
+            </div>
           )
         ) : (
           <Link
@@ -56,5 +59,5 @@ export function MenuItemCard({ item, isFavorite, onToggleFavorite, onAdd }) {
   )
 }
 
-// re-render only when item, isFavorite, onToggleFavorite or onAdd change
+// re-render only when a prop changes
 export default memo(MenuItemCard)
