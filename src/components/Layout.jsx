@@ -4,11 +4,13 @@ import Header from './Header.jsx'
 import Footer from './Footer.jsx'
 import { Loading } from './Status.jsx'
 import ReloadPrompt from './ReloadPrompt.jsx' // with the imports
+import OfflineBanner from './OfflineBanner.jsx'
 
 export function Layout() {
   return (
     <>
       <Header />
+      <OfflineBanner />
       <main className="container">
         <Suspense fallback={<Loading />}> {/* shown while a lazy page downloads */}
           <Outlet />

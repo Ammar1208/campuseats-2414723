@@ -7,7 +7,7 @@ import { db } from '../firebase.js'
 export const STATUSES = ['Received', 'Preparing', 'Ready', 'Collected']
 
 // One order per vendor in the cart, all in a single batch.
-export async function placeOrders(user, cart, details) {
+export function placeOrders(user, cart, details) {
   const byVendor = new Map()
   for (const line of cart) {
     const lines = byVendor.get(line.item.vendorId) ?? []
@@ -24,36 +24,37 @@ export async function placeOrders(user, cart, details) {
       pickupTime: details.pickupTime,
       vendorId,
       vendorName: lines[0].item.vendorName,
-      vendorOwnerUid: lines[0].item.vendorOwnerUid ?? null, // NEW
+      vendorOwnerUid: lines[0].item.vendorOwnerUid ?? null,
       items: lines.map(({ item, qty }) => ({ itemId: item.id, name: item.name, price: item.price, qty })),
       total: lines.reduce((sum, { item, qty }) => sum + item.price * qty, 0),
       status: 'Received',
       createdAt: serverTimestamp(),
     })
   }
-  await batch.commit()
+  return batch.commit()
 }
 
 export function subscribeToMyOrders(uid, onData, onError) {
   const q = query(collection(db, 'orders'), where('studentUid', '==', uid))
   return onSnapshot(
     q,
+    { includeMetadataChanges: true },
     (snapshot) => {
-      const orders = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
+      const orders = snapshot.docs.map((d) => ({ id: d.id, ...d.data(), pending: d.metadata.hasPendingWrites }))
       orders.sort((a, b) => (b.createdAt?.toMillis?.() ?? Date.now()) - (a.createdAt?.toMillis?.() ?? Date.now()))
-      onData(orders)
+      onData(orders, snapshot.metadata.fromCache)
     },
     onError,
   )
 }
 
-// NEW: the vendor's own orders
+// the vendor's own orders
 export function subscribeToVendorOrders(ownerUid, onData, onError) {
   const q = query(collection(db, 'orders'), where('vendorOwnerUid', '==', ownerUid))
   return onSnapshot(q, (s) => onData(s.docs.map((d) => ({ id: d.id, ...d.data() }))), onError)
 }
 
-// NEW: vendor moves an order forward
+// vendor moves an order forward
 export const updateOrderStatus = (orderId, status) => updateDoc(doc(db, 'orders', orderId), { status })
 
 export function changePickupTime(orderId, pickupTime) {

@@ -18,6 +18,14 @@ Live: https://campuseats-2414723.web.app
 | Firestore and Auth | Not the worker | (Week 11) | Firestore has its own offline cache |
 | Favourite heart icons (SVG) | Precache | Precache | Shows offline |
 | Favourites data | Not the worker | Firestore (Week 11) | It is user data, not a file |
+| Firestore data | Firestore local cache | Read from IndexedDB, writes queued | Menus and orders work without a signal |
+
+## Offline checklist
+- [ ] Visit home and one vendor online, go offline, reload: menus show
+- [ ] Place an order offline: the cart empties and "Waiting to send" shows
+- [ ] Reconnect: the label disappears and the order is in the Firestore console
+- [ ] Offline, Log in and Register are disabled with a message
+- [ ] Vendor adds a menu item offline: it syncs when back online
 
 # React + Vite
 

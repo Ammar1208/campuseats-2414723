@@ -4,9 +4,11 @@ import CartItem from '../components/CartItem.jsx'
 import CheckoutForm from '../components/CheckoutForm.jsx'
 import { useCart } from '../hooks/useCart.js'
 import { useAuth } from '../hooks/useAuth.js'
+import { useOnlineStatus } from '../hooks/useOnlineStatus.js'
 import { placeOrders } from '../services/orders.js'
 
 export function CartPage() {
+  const online = useOnlineStatus()
   const { cart, total, clearCart } = useCart()
   const { user } = useAuth()
   const navigate = useNavigate()
@@ -14,8 +16,14 @@ export function CartPage() {
 
   async function handlePlaceOrder(details) {
     setError('')
+    // Offline: don't wait. Firestore keeps the order and sends it later.
+    if (!online) {
+      placeOrders(user, cart, details).catch((err) => console.error('Not sent:', err))
+      clearCart()
+      navigate('/orders')
+      return
+    }
     try {
-      // TODO 4: save to Firestore, then empty the cart, then go to the orders page
       await placeOrders(user, cart, details)
       clearCart()
       navigate('/orders')

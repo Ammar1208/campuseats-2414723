@@ -257,3 +257,8 @@ wrap; }
   .heart-icon.is-popping { animation: none; }
   .heart-btn:hover .heart-icon { transform: none; }
 }
+
+/* Week 11 */
+.pending-note { margin: 0.4rem 0 0; padding: 0.3rem 0.6rem; border-radius: 8px;
+  background: #fff7e0; color: #5c4300; font-size: 0.85rem; font-weight: 600; }
+.cache-note { margin: 0.25rem 0 0.75rem; color: #5c4300; font-size: 0.85rem; }

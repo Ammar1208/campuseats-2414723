@@ -2,8 +2,11 @@ import { useState } from 'react'
 import { useSubscription } from '../hooks/useSubscription.js'
 import { subscribeToMenu, addMenuItem, setItemAvailable, deleteMenuItem } from
 '../services/vendors.js'
+import { useOnlineStatus } from '../hooks/useOnlineStatus.js'
 
 const EMPTY = { name: '', description: '', price: '', category: '', photoUrl: '' }
+const [note, setNote] = useState('')
+const online = useOnlineStatus()
 
 function MenuManager({ vendorId }) {
     const { data: menu } = useSubscription(subscribeToMenu, [vendorId], [])
@@ -17,6 +20,14 @@ e.target.value }))
         const price = Number(values.price)
         if (!values.name.trim() || !(price > 0)) return setError('Name and a price above 0 are required.')
         setError('')
+        setNote('')
+        if (!online) {
+            addMenuItem(vendorId, { ...values, name: values.name.trim(), price })
+                .catch((err) => console.error('Not sent:', err))
+            setValues(EMPTY)
+            setNote('Saved on this device. It will sync when you are back online.')
+            return
+        }
         try { await addMenuItem(vendorId, { ...values, name: values.name.trim(), price }); setValues(EMPTY) }
         catch (err) { setError(err.message) }
     }
@@ -41,6 +52,7 @@ e.target.value }))
             onChange={handleChange} />
             ))}
             {error && <p className="field-error" role="alert">{error}</p>}
+            {note && <p className="pending-note" role="status">{note}</p>}
             <button type="submit" className="btn">Add item</button>
             </form>
         </div>
