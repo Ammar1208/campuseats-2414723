@@ -50,3 +50,9 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - What I asked for: Help with Week 8 Part B: memo, useCallback, useMemo and lazy loading, Vitest tests, Firebase Hosting deployment, my Favourites feature tests.
 - What I kept, changed or rejected, and why: I changed MenuItemCard to take an onAdd prop instead of calling useCart(), because a component that reads the context re-renders on every cart change and memo would not help. I wrapped the item lists in useMemo in VendorPage and useAllMenuItems so the cards get the same objects between renders. I put toggleFavourite in src/features.js as a pure function and tested it. I mocked useAuth and wrapped the card in MemoryRouter in the MenuItemCard test, because my card uses both.
 - One thing the AI got wrong and how I fixed it: The "break it on purpose" step told me to change '07:00' to '09:00', but all my tests still passed because none of them checked a time between 07:00 and 09:00. I changed the closing time to '12:00' instead, which made the valid-order test fail, and then put it back.
+
+## Week 9
+- Tool(s): Claude
+- What I asked for: Step-by-step help with Week 9 Part B (manifest, service worker, install button, favourites shortcut).
+- What I kept, changed or rejected, and why: I kept the suggested manifest, service worker, registerSW.js, useInstallPrompt hook and firebase.json header, and added the Install button to my Header. I added the shortcut icons from the lab files to public/icons/. I did not add the lab's 600px CSS block because my index.css already has a similar phone layout rule. For my feature (digit 3, favourites), I added a "My favourites" shortcut to /favourites, which needed no React changes because the page already existed.
+- One thing the AI got wrong and how I fixed it: None
